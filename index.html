@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnchantForge</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @font-face {
+            font-family: 'Minecraftia';
+            src: url('./Minecraftia-Regular.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --border-color: #333333;
+            --input-bg: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --primary-btn: #4caf50;
+            --primary-btn-hover: #43a047;
+            --secondary-btn: #2196f3;
+            --secondary-btn-hover: #1e88e5;
+            --danger-btn: #f44336;
+            --danger-btn-hover: #e53935;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image:
+                linear-gradient(var(--grid-color, rgba(61, 40, 22, 0.4)) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color, rgba(61, 22, 22, 0.4)) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-attachment: fixed;
+
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            padding: 40px;
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .logo {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto 10px auto;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-btn);
+        }
+
+        button {
+            cursor: pointer;
+            padding: 12px;
+            background: var(--primary-btn);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background: var(--primary-btn-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .secondary-btn {
+            background: var(--secondary-btn);
+        }
+
+        .secondary-btn:hover {
+            background: var(--secondary-btn-hover);
+        }
+
+        .enchantment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .enchantment-item {
+            display: flex;
+            gap: 10px;
+        }
+
+        .enchantment-item input {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: var(--danger-btn);
+            width: 45px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            background: var(--danger-btn-hover);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .container-preview {
+            display: flex !important;
+            align-items: center !important;
+            gap: 20px;
+        }
+
+        .preview-container {
+            padding: 40px;
+            background: var(--panel-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            min-width: 400px;
+        }
+
+        .mc-tooltip {
+            background-color: #100010;
+            border: 4px solid #2d0a63;
+            padding: 8px;
+            font-family: 'Minecraftia', monospace;
+            font-size: 16px;
+            line-height: 1.25;
+            color: #AAAAAA;
+            text-shadow: 2px 2px #3f3f3f;
+            image-rendering: pixelated;
+            min-width: 250px;
+        }
+
+        .mc-tooltip * {
+            font-family: 'Minecraftia', monospace !important;
+        }
+
+        .mc-title {
+            color: #55FFFF;
+            margin-bottom: 5px;
+        }
+
+        .mc-enchant {
+            color: #AAAAAA;
+        }
+
+        .mc-slot {
+            color: #AAAAAA;
+            margin-top: 15px;
+            margin-bottom: 2px;
+        }
+
+        .mc-stat {
+            color: #55FF55;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flex-row>* {
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <datalist id="enchants-list">
+        <option value="Afiação"></option>
+        <option value="Afinidade Aquática"></option>
+        <option value="Aspecto de Fogo"></option>
+        <option value="Brecha"></option>
+        <option value="Canalização"></option>
+        <option value="Carga de Vento"></option>
+        <option value="Carga Rápida"></option>
+        <option value="Chama"></option>
+        <option value="Correnteza"></option>
+        <option value="Densidade"></option>
+        <option value="Eficiência"></option>
+        <option value="Empalamento"></option>
+        <option value="Espinhos"></option>
+        <option value="Força"></option>
+        <option value="Fortuna"></option>
+        <option value="Impacto"></option>
+        <option value="Infinidade"></option>
+        <option value="Inquebrável"></option>
+        <option value="Isca"></option>
+        <option value="Julgamento"></option>
+        <option value="Lealdade"></option>
+        <option value="Maldição da Ligação"></option>
+        <option value="Maldição do Desaparecimento"></option>
+        <option value="Passos Furtivos"></option>
+        <option value="Passos Gelados"></option>
+        <option value="Passos Profundos"></option>
+        <option value="Perfuração"></option>
+        <option value="Pilhagem"></option>
+        <option value="Proteção"></option>
+        <option value="Proteção contra Explosões"></option>
+        <option value="Proteção contra Fogo"></option>
+        <option value="Proteção contra Projéteis"></option>
+        <option value="Rajada"></option>
+        <option value="Reparação"></option>
+        <option value="Repulsão"></option>
+        <option value="Respiração"></option>
+        <option value="Ruína dos Artrópodes"></option>
+        <option value="Sorte do Mar"></option>
+        <option value="Toque Suave"></option>
+        <option value="Varredura"></option>
+        <option value="Velocidade das Almas"></option>
+    </datalist>
+
+    <datalist id="levels-list">
+        <option value="ㅤㅤ"></option>
+        <option value="I"></option>
+        <option value="II"></option>
+        <option value="III"></option>
+        <option value="IV"></option>
+        <option value="V"></option>
+        <option value="VI"></option>
+        <option value="VII"></option>
+        <option value="VIII"></option>
+        <option value="IX"></option>
+        <option value="X"></option>
+    </datalist>
+
+    <div class="controls">
+        <img src="logo.png" alt="EnchantForge" class="logo">
+
+        <div class="control-group">
+            <label>Nome do Item:</label>
+            <div class="flex-row">
+                <select id="itemPreset"
+                    onchange="if(this.value) { document.getElementById('itemName').value = this.value; updatePreview(); }">
+                    <option value="">-- Escolher Item --</option>
+                    <optgroup label="Espadas">
+                        <option value="Espada de Madeira">Madeira</option>
+                        <option value="Espada de Pedra">Pedra</option>
+                        <option value="Espada de Ferro">Ferro</option>
+                        <option value="Espada de Ouro">Ouro</option>
+                        <option value="Espada de Diamante">Diamante</option>
+                        <option value="Espada de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Picaretas">
+                        <option value="Picareta de Madeira">Madeira</option>
+                        <option value="Picareta de Pedra">Pedra</option>
+                        <option value="Picareta de Ferro">Ferro</option>
+                        <option value="Picareta de Ouro">Ouro</option>
+                        <option value="Picareta de Diamante">Diamante</option>
+                        <option value="Picareta de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Machados">
+                        <option value="Machado de Madeira">Madeira</option>
+                        <option value="Machado de Pedra">Pedra</option>
+                        <option value="Machado de Ferro">Ferro</option>
+                        <option value="Machado de Ouro">Ouro</option>
+                        <option value="Machado de Diamante">Diamante</option>
+                        <option value="Machado de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Pás">
+                        <option value="Pá de Madeira">Madeira</option>
+                        <option value="Pá de Pedra">Pedra</option>
+                        <option value="Pá de Ferro">Ferro</option>
+                        <option value="Pá de Ouro">Ouro</option>
+                        <option value="Pá de Diamante">Diamante</option>
+                        <option value="Pá de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Enxadas">
+                        <option value="Enxada de Madeira">Madeira</option>
+                        <option value="Enxada de Pedra">Pedra</option>
+                        <option value="Enxada de Ferro">Ferro</option>
+                        <option value="Enxada de Ouro">Ouro</option>
+                        <option value="Enxada de Diamante">Diamante</option>
+                        <option value="Enxada de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Armaduras - Capacetes">
+                        <option value="Capacete de Couro">Couro</option>
+                        <option value="Capacete de Malha">Malha</option>
+                        <option value="Capacete de Ferro">Ferro</option>
+                        <option value="Capacete de Ouro">Ouro</option>
+                        <option value="Capacete de Diamante">Diamante</option>
+                        <option value="Capacete de Netherite">Netherite</option>
+                        <option value="Casco de Tartaruga">Casco de Tartaruga</option>
+                    </optgroup>
+                    <optgroup label="Armaduras - Peitorais">
+                        <option value="Túnica de Couro">Couro</option>
+                        <option value="Peitoral de Malha">Malha</option>
+                        <option value="Peitoral de Ferro">Ferro</option>
+                        <option value="Peitoral de Ouro">Ouro</option>
+                        <option value="Peitoral de Diamante">Diamante</option>
+                        <option value="Peitoral de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Armaduras - Calças">
+                        <option value="Calça de Couro">Couro</option>
+                        <option value="Calça de Malha">Malha</option>
+                        <option value="Calça de Ferro">Ferro</option>
+                        <option value="Calça de Ouro">Ouro</option>
+                        <option value="Calça de Diamante">Diamante</option>
+                        <option value="Calça de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Armaduras - Botas">
+                        <option value="Botas de Couro">Couro</option>
+                        <option value="Botas de Malha">Malha</option>
+                        <option value="Botas de Ferro">Ferro</option>
+                        <option value="Botas de Ouro">Ouro</option>
+                        <option value="Botas de Diamante">Diamante</option>
+                        <option value="Botas de Netherite">Netherite</option>
+                    </optgroup>
+                    <optgroup label="Outras Armas e Itens">
+                        <option value="Arco">Arco</option>
+                        <option value="Besta">Besta</option>
+                        <option value="Tridente">Tridente</option>
+                        <option value="Clava">Clava</option>
+                        <option value="Escudo">Escudo</option>
+                        <option value="Vara de Pescar">Vara de Pescar</option>
+                    </optgroup>
+                </select>
+                <input type="text" id="itemName" value="Picareta de Diamante" oninput="updatePreview()">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Cor do Título:</label>
+            <select id="titleColor">
+                <option value="#55FFFF">Ciano (Padrão)</option>
+                <option value="#FFFFFF">Branco (Comum)</option>
+                <option value="#FFFF55">Amarelo (Épico)</option>
+                <option value="#FF55FF">Magenta (Mítico)</option>
+                <option value="#FF5555">Vermelho (Maldição)</option>
+                <option value="#7CFC00">Verde Claro</option>
+                <option value="#006400">Verde Escuro</option>
+                <option value="#4169E1">Azul</option>
+                <option value="#FFA500">Laranja</option>
+                <option value="#A020F0">Roxo</option>
+                <option value="#BEBEBE">Cinza</option>
+                <option value="#000000">Preto</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Encantamentos:</label>
+
+            <div class="enchantment-list" id="enchantmentsList">
+
+                <div class="enchantment-item">
+                    <input type="text" value="Eficiência" class="ench-name" list="enchants-list"
+                        placeholder="Encantamento" oninput="updatePreview()">
+
+                    <input type="text" value="V" class="ench-level" list="levels-list" placeholder="Nível" maxlength="4"
+                        oninput="updatePreview()">
+
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">
+                        X
+                    </button>
+                </div>
+
+                <div class="enchantment-item">
+                    <input type="text" value="Remendo" class="ench-name" list="enchants-list" placeholder="Encantamento"
+                        oninput="updatePreview()">
+
+                    <input type="text" value="" class="ench-level" list="levels-list" placeholder="-" maxlength="4"
+                        oninput="updatePreview()">
+
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">
+                        X
+                    </button>
+                </div>
+
+                <div class="enchantment-item">
+                    <input type="text" value="Inquebrável" class="ench-name" list="enchants-list"
+                        placeholder="Encantamento" oninput="updatePreview()">
+
+                    <input type="text" value="III" class="ench-level" list="levels-list" placeholder="Nível"
+                        maxlength="4" oninput="updatePreview()">
+
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">
+                        X
+                    </button>
+                </div>
+
+                <div class="enchantment-item">
+                    <input type="text" value="Fortuna" class="ench-name" list="enchants-list" placeholder="Encantamento"
+                        oninput="updatePreview()">
+
+                    <input type="text" value="III" class="ench-level" list="levels-list" placeholder="Nível"
+                        maxlength="4" oninput="updatePreview()">
+
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">
+                        X
+                    </button>
+                </div>
+
+            </div>
+
+            <button class="secondary-btn" onclick="addEnchantment()">
+                + Adicionar Encantamento
+            </button>
+        </div>
+
+        <div class="control-group">
+            <label>Texto de Ocupação:</label>
+            <input type="text" id="slotText" value="Na mão principal:">
+        </div>
+
+        <div class="control-group">
+            <label>Atributos:</label>
+            <div class="enchantment-list" id="statsList">
+                <div class="enchantment-item">
+                    <input type="text" value="Dano por golpe: 6" class="stat-input" oninput="updatePreview()">
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">X</button>
+                </div>
+                <div class="enchantment-item">
+                    <input type="text" value="Velocidade de ataque: 1.2" class="stat-input" oninput="updatePreview()">
+                    <button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">X</button>
+                </div>
+            </div>
+            <button class="secondary-btn" onclick="addStat()">+ Adicionar Atributo</button>
+        </div>
+        <div class="button-group">
+            <button onclick="downloadImage()">Baixar Imagem (PNG)</button>
+            <button class="secondary-btn" onclick="copyImage()">Copiar Imagem</button>
+        </div>
+    </div>
+
+    <div class="container-preview">
+        <div class="preview-container">
+            <div class="mc-tooltip" id="tooltip">
+                <div class="mc-title" id="previewTitle">Picareta de Diamante</div>
+                <div id="previewEnchantments"></div>
+                <div class="mc-slot" id="previewSlot">Na mão principal:</div>
+                <div id="previewStats"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updatePreview() {
+            document.getElementById('previewTitle').innerText = document.getElementById('itemName').value;
+            document.getElementById('previewTitle').style.color = document.getElementById('titleColor').value;
+
+            const enchList = document.getElementById('previewEnchantments');
+            enchList.innerHTML = '';
+            document.querySelectorAll('#enchantmentsList .enchantment-item').forEach(item => {
+
+                const nome = item.querySelector('.ench-name').value.trim();
+                const nivel = item.querySelector('.ench-level').value.trim();
+
+                if (nome !== "") {
+
+                    let div = document.createElement("div");
+                    div.className = "mc-enchant";
+
+                    let texto = nome;
+
+                    if (nivel !== "") {
+                        texto += " " + nivel;
+                    }
+
+                    if (nome.toLowerCase().includes("maldição")) {
+                        div.style.color = "#FF5555";
+                    }
+
+                    div.innerText = texto;
+                    enchList.appendChild(div);
+                }
+            });
+
+            const slotText = document.getElementById('slotText').value;
+            const slotEl = document.getElementById('previewSlot');
+            slotEl.innerText = slotText;
+            slotEl.style.display = slotText.trim() === '' ? 'none' : 'block';
+
+            const statList = document.getElementById('previewStats');
+            statList.innerHTML = '';
+            document.querySelectorAll('.stat-input').forEach(input => {
+                if (input.value.trim() !== '') {
+                    let div = document.createElement('div');
+                    div.className = 'mc-stat';
+                    if (input.value.startsWith(' ') || input.value.startsWith('+') || input.value.startsWith('-')) {
+                        div.innerText = input.value;
+                    } else {
+                        div.innerText = " " + input.value;
+                    }
+                    statList.appendChild(div);
+                }
+            });
+        }
+
+        function addEnchantment() {
+
+            const div = document.createElement("div");
+            div.className = "enchantment-item";
+
+            div.innerHTML = `
+        <input type="text"
+               class="ench-name"
+               list="enchants-list"
+               placeholder="Encantamento"
+               oninput="updatePreview()">
+
+        <input type="text"
+               class="ench-level"
+               list="levels-list"
+               placeholder="Nível"
+               maxlength="4"
+               oninput="updatePreview()">
+
+        <button class="remove-btn"
+                onclick="this.parentElement.remove(); updatePreview();">
+            X
+        </button>
+    `;
+            document.getElementById("enchantmentsList").appendChild(div);
+            updatePreview();
+        }
+
+        function addStat() {
+            const div = document.createElement('div');
+            div.className = 'enchantment-item';
+            div.innerHTML = '<input type="text" value="Novo Atributo" class="stat-input" oninput="updatePreview()"><button class="remove-btn" onclick="this.parentElement.remove(); updatePreview();">X</button>';
+            document.getElementById('statsList').appendChild(div);
+            updatePreview();
+        }
+
+        function downloadImage() {
+            html2canvas(document.getElementById('tooltip'), {
+                backgroundColor: null,
+                scale: 4
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'item-enchantment-gui.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function copyImage() {
+            html2canvas(document.getElementById('tooltip'), {
+                backgroundColor: null,
+                scale: 4
+            }).then(canvas => {
+                canvas.toBlob(blob => {
+                    try {
+                        navigator.clipboard.write([
+                            new ClipboardItem({ 'image/png': blob })
+                        ]);
+                        alert('A imagem foi copiada para a sua área de transferência com sucesso!!!');
+                    } catch (err) {
+                        alert('Erro durante a operação. Por favor, tente novamente ou utilize a opção de Baixar Imagem.');
+                    }
+                });
+            });
+        }
+
+        document.getElementById('itemName').addEventListener('input', updatePreview);
+        document.getElementById('titleColor').addEventListener('change', updatePreview);
+        document.getElementById('slotText').addEventListener('input', updatePreview);
+        updatePreview();
+    </script>
+</body>
+</html>
